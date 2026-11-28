@@ -183,12 +183,12 @@ export function ContextMenu(props: {
             <div>
               {(
                 [
-                  ['left', <AlignStartVertical size={16} />],
-                  ['center', <AlignCenterVertical size={16} />],
-                  ['right', <AlignEndVertical size={16} />],
-                  ['top', <AlignStartHorizontal size={16} />],
-                  ['middle', <AlignCenterHorizontal size={16} />],
-                  ['bottom', <AlignEndHorizontal size={16} />],
+                  ['left', <AlignStartVertical key="left" size={16} />],
+                  ['center', <AlignCenterVertical key="center" size={16} />],
+                  ['right', <AlignEndVertical key="right" size={16} />],
+                  ['top', <AlignStartHorizontal key="top" size={16} />],
+                  ['middle', <AlignCenterHorizontal key="middle" size={16} />],
+                  ['bottom', <AlignEndHorizontal key="bottom" size={16} />],
                 ] as const
               ).map(([d, icon]) => (
                 <button key={d} aria-label={`Align ${d}`} data-tip={`Align ${d}`} onClick={() => editor.align(d)}>

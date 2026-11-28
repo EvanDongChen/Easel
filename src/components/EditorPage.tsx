@@ -154,12 +154,9 @@ function EditorShell({ doc }: { doc: DesignDoc }) {
     const files = [...e.dataTransfer.files]
     if (files.length) {
       const stored = await storeUploads(files)
-      let i = 0
-      for (const s of stored) {
-        at.x += i * 30
-        at.y += i * 30
-        await editor.addImage(s.meta.id, s.url, at)
-        i++
+      for (let i = 0; i < stored.length; i++) {
+        const p = at.add({ x: i * 30, y: i * 30 } as typeof at)
+        await editor.addImage(stored[i].meta.id, stored[i].url, p)
       }
     }
   }

@@ -41,18 +41,21 @@ export function PositionPanel({ editor }: { editor: Editor }) {
   )
 }
 
+function B(p: { label: string; icon: React.ReactNode; onClick: () => void; disabled?: boolean }) {
+  return (
+    <button className="arrange-btn" onClick={p.onClick} disabled={p.disabled}>
+      {p.icon}
+      {p.label}
+    </button>
+  )
+}
+
 function Arrange({ editor }: { editor: Editor }) {
   const a = editor.canvas.getActiveObject()
   const multi = a instanceof ActiveSelection
   const g = editor.geometry()
   const [ratio, setRatio] = useState(true)
   if (!a || !g) return <p className="muted">Select an element to arrange it.</p>
-  const B = (p: { label: string; icon: React.ReactNode; onClick: () => void; disabled?: boolean }) => (
-    <button className="arrange-btn" onClick={p.onClick} disabled={p.disabled}>
-      {p.icon}
-      {p.label}
-    </button>
-  )
   const objs = editor.canvas.getObjects()
   const idx = multi ? -1 : objs.indexOf(a)
   return (

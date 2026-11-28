@@ -34,7 +34,8 @@ Commit the skill edit together with the code change. Keep entries terse.
   Images live as Blobs in the asset store; canvas objects keep `eAsset` (asset id)
   and a session blob URL as `src`. **On load, rewrite every image `src` from `eAsset`.**
 - `src/lib/bgRemove.ts` — `@imgly/background-removal` (AGPL, fine for personal use),
-  runs in-browser; first run downloads the model and the browser caches it.
+  runs in-browser via the `src/lib/bgWorker.ts` Web Worker; first run downloads the
+  model from IMG.LY's CDN and the browser caches it.
 - `src/lib/fonts.ts` — Google Fonts list; `ensureFont()` before measuring text.
 - `src/lib/presets.ts` — design size presets.
 - `src/editor/Editor.ts` — the engine (no React). Owns the Fabric `Canvas`, current page,
@@ -60,49 +61,53 @@ Commit the skill edit together with the code change. Keep entries terse.
 Observed in Canva's editor on 2026-11-27. `[x]` = done in Easel.
 
 **Shell**
-- [ ] Home: create-design presets + custom size, recent designs grid (rename, delete)
-- [ ] Top bar: home, File (rename, new, download), Resize, undo/redo, saved indicator, Download
-- [ ] Left rail: Templates, Elements, Text, Uploads, Draw/Tools, Layers; collapsible panel
-- [ ] Bottom bar: zoom slider + %, fit, page count, pages grid view
-- [ ] Multiple pages: add, duplicate, delete, reorder, "Add page" button under page
-- [ ] Autosave to IndexedDB
+- [x] Home: create-design presets + custom size, recent designs grid (rename, delete)
+- [x] Top bar: home, File (rename, new, download), Resize, undo/redo, saved indicator, Download
+- [x] Left rail: Templates, Elements, Text, Uploads, Draw/Tools, Layers; collapsible panel
+- [x] Bottom bar: zoom slider + %, fit, page count, pages grid view
+- [x] Multiple pages: add, duplicate, delete, reorder, "Add page" button under page
+- [x] Autosave to IndexedDB
 
 **Canvas interaction**
-- [ ] White corner handles, pill side handles, rotate handle *below* the element
-- [ ] Floating mini toolbar above selection (lock, duplicate, delete, more)
-- [ ] Snapping/alignment guides to page edges/centre and other elements
-- [ ] Ctrl+wheel zoom, wheel/space-drag pan, fit to screen
-- [ ] Right-click menu: copy, paste, duplicate, delete, align to page, lock, layer order, group
-- [ ] Shortcuts: Del, Ctrl+C/V/X/D/Z/Y/A/G, arrows (+Shift), Esc, T/R/C/L quick add
-- [ ] Drag from side panel onto canvas; drop/paste image files from OS
-- [ ] Content outside the page is hidden
+- [x] White corner handles, pill side handles, rotate handle *below* the element
+- [x] Floating mini toolbar above selection (lock, duplicate, delete, more)
+- [x] Snapping/alignment guides to page edges/centre and other elements
+- [x] Ctrl+wheel zoom, wheel/space-drag pan, fit to screen
+- [x] Right-click menu: copy, paste, duplicate, delete, align to page, lock, layer order, group
+- [x] Shortcuts: Del, Ctrl+C/V/X/D/Z/Y/A/G, arrows (+Shift), Esc, T/R/C/L quick add
+- [x] Drag from side panel onto canvas; drop/paste image files from OS
+- [x] Content outside the page is hidden
 
 **Text**
-- [ ] Heading / subheading / body presets; new text selected & ready to type
-- [ ] Toolbar: font (searchable), size −/+, colour, bold, italic, underline, strike, align,
-      list, letter spacing + line height, uppercase, transparency, Effects, Position
-- [ ] Effects: shadow, lift, hollow, splice, outline, neon, background (curve: later)
+- [x] Heading / subheading / body presets; new text selected & ready to type
+- [x] Toolbar: font (searchable), size −/+, colour, bold, italic, underline, strike, align,
+      letter spacing + line height, transparency, Effects, Position
+- [ ] Text: bullet lists, uppercase toggle, curved text
+- [x] Effects: shadow, lift, hollow, splice, outline, echo, neon, background
 
 **Elements**
-- [ ] Shapes: square, rounded, circle, triangle(s), diamond, polygons, star, arrow, heart
-- [ ] Lines: solid, dashed, dotted, arrow
-- [ ] Shape toolbar: fill, border (colour/width/style), corner rounding, transparency
-- [ ] Freehand draw: pen, marker, highlighter, colour, size
+- [x] Shapes: square, rounded, circle, triangle(s), diamond, polygons, star, arrow, heart
+- [x] Lines: solid, dashed, dotted, arrow
+- [x] Shape toolbar: fill, border (colour/width/style), corner rounding, transparency
+- [x] Freehand draw: pen, marker, highlighter, colour, size
 
 **Images**
-- [ ] Uploads panel (IndexedDB), drag-drop, paste
-- [ ] Toolbar: Edit, **BG Remover (free, local)**, crop, flip, corner rounding, border,
-      transparency
-- [ ] Edit panel: adjust (brightness, contrast, saturation, hue, vibrance, blur…),
+- [x] Uploads panel (IndexedDB), drag-drop, paste
+- [x] Toolbar: Edit, **BG Remover (free, local, Web Worker)**, crop, flip, corner rounding,
+      set as background, transparency
+- [ ] Image side handles crop (like Canva) — currently hidden; crop via dialog
+- [ ] Frames (shapes that hold a photo)
+- [x] Edit panel: adjust (brightness, contrast, saturation, hue, vibrance, blur…),
       filters (mono, sepia, vintage…), restore original after BG removal
 
 **Position panel**
-- [ ] Arrange: forward, backward, to front, to back; align to page (6)
-- [ ] Advanced: width, height, ratio lock, X, Y, rotate
-- [ ] Layers tab: list, select, drag reorder, lock, hide
+- [x] Arrange: forward, backward, to front, to back; align to page (6)
+- [x] Advanced: width, height, ratio lock, X, Y, rotate
+- [x] Layers tab: list, select, drag reorder, lock, hide
 
 **Export**
-- [ ] PNG / JPG / PDF / SVG, size multiplier, transparent background, page selection
+- [x] PNG / JPG / PDF, size multiplier, JPG quality, transparent background, page selection
+- [ ] SVG export
 
 **Not planned (needs Canva's servers or licensed content):** AI generators, stock
 photo/graphic libraries, real-time collaboration, comments, brand kit, animation.
@@ -111,5 +116,10 @@ photo/graphic libraries, real-time collaboration, comments, brand kit, animation
 
 - Fabric 7 defaults `originX/originY` to `'center'`; `left/top` are the object centre.
 - Custom props are serialized via `FabricObject.customProperties`.
+- Keep `controlsAboveOverlay: false`: handles live on the top canvas, so the outside-page
+  mask (drawn in `after:render`) never hides them.
+- imgly `proxyToWorker` still froze the UI; Easel runs removal in its own worker
+  (`src/lib/bgWorker.ts`) and falls back to the main thread if the worker fails.
+- Images live in IndexedDB as Blobs; history snapshots hold only session blob URLs.
 - `before:render` fires after `clearContext`, so draw the workspace and page there;
   draw the outside-page mask and snap guides in `after:render`.
