@@ -37,8 +37,23 @@ Commit the skill edit together with the code change. Keep entries terse.
   runs in-browser; first run downloads the model and the browser caches it.
 - `src/lib/fonts.ts` — Google Fonts list; `ensureFont()` before measuring text.
 - `src/lib/presets.ts` — design size presets.
-- `src/editor/` — non-React editor engine around a Fabric `Canvas` (in progress).
-- `src/components/`, `src/panels/` — React UI (in progress).
+- `src/editor/Editor.ts` — the engine (no React). Owns the Fabric `Canvas`, current page,
+  zoom/pan, per-page undo stacks (JSON snapshots, 250 ms debounce), clipboard, snapping,
+  keyboard shortcuts, pages, images (crop, radius, BG removal), drawing. React re-renders
+  via `editor.subscribe`/`version` (`useEditor` in `components/ui.tsx`). `onDirty` → autosave.
+  Group several edits into one undo step with `editor.batch(fn)`.
+- `src/editor/setup.ts` — global Fabric defaults, `CUSTOM_PROPS` (all `e*` props), handle styling.
+- `src/editor/shapes.ts` — shape/line factories; lines are Paths rebuilt on resize.
+- `src/editor/effects.ts` — text effects, image adjustments/filters.
+- `src/editor/render.ts` — off-screen page render, thumbnails, PNG/JPG/PDF export.
+- `src/editor/templates.ts` — Easel's own starter layouts (built per page size).
+- `src/components/EditorPage.tsx` — editor layout, autosave, drop/paste, panel state.
+  `TopBar`, `ContextToolbar` (per selection kind), `SidePanel` (rail + panel router,
+  `PanelState`), `CanvasOverlays` (floating menu, context menu, page chrome),
+  `BottomBar` (+ `PageStrip`), `CropDialog`, `Home`, `ui.tsx` (shared primitives, toasts).
+- `src/panels/` — side-panel contents: Design (templates), Elements, Text/Font/Effects,
+  Uploads, Draw, Color, Position (Arrange + Layers), EditImage (BG remover, filters, adjust).
+- `src/panels/drag.ts` — side-panel → canvas drag-and-drop payloads.
 
 ## Canva parity checklist
 
