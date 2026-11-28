@@ -165,6 +165,10 @@ export function styleControls(obj: InteractiveFabricObject) {
     if (c.mt) c.mt.visible = false
     if (c.mb) c.mb.visible = false
   }
+  // Photos keep their proportions; cropping happens in the Crop tool.
+  if (obj.type === 'image') {
+    for (const k of ['ml', 'mr', 'mt', 'mb']) if (c[k]) c[k].visible = false
+  }
   // Lines only have end handles.
   if ((obj as unknown as { eLine?: unknown }).eLine) {
     for (const k of [...cornerKeys, 'mt', 'mb']) if (c[k]) c[k].visible = false

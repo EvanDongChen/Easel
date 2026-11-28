@@ -1043,6 +1043,7 @@ hr {
 .panel-body {
   flex: 1;
   overflow-y: auto;
+  overflow-x: hidden;
   padding: 8px 16px 24px;
   user-select: none;
 }
@@ -1433,12 +1434,16 @@ hr {
 }
 .geo-grid {
   display: grid;
-  grid-template-columns: 1fr 1fr 36px;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
   gap: 8px;
   align-items: center;
 }
 .ratio-btn {
   align-self: center;
+  justify-self: start;
+}
+.geo-grid .num-field {
+  padding: 0 6px;
 }
 .layers {
   display: flex;

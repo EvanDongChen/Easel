@@ -112,7 +112,9 @@ function layerName(o: EObj) {
   if (o instanceof Textbox) return o.text.slice(0, 30) || 'Text'
   if (o instanceof FabricImage) return 'Image'
   if (o instanceof Group) return 'Group'
-  return 'Element'
+  if (o.eShape) return o.eShape.charAt(0).toUpperCase() + o.eShape.slice(1).replace(/-/g, ' ')
+  if (o.eLine) return 'Line'
+  return o.type === 'path' ? 'Drawing' : 'Shape'
 }
 
 function thumbOf(o: FabricObject) {
