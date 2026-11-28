@@ -80,7 +80,7 @@ export function Home() {
                 <span className="quick-icon" style={{ background: q.color }}>
                   {q.icon}
                 </span>
-                <span>{p.label.replace(/ \(.*\)/, '')}</span>
+                <span>{p.id === 'ig-square' ? 'Square Post' : p.label.replace(/ \(.*\)/, '')}</span>
               </button>
             )
           })}

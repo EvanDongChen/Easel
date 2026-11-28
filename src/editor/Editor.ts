@@ -105,7 +105,7 @@ export class Editor {
       selectionColor: 'rgba(91, 91, 240, 0.08)',
       selectionBorderColor: ACCENT,
       selectionLineWidth: 1,
-      controlsAboveOverlay: true,
+      controlsAboveOverlay: false,
       targetFindTolerance: 6,
       uniformScaling: true,
       backgroundColor: '',

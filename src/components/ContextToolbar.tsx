@@ -27,7 +27,7 @@ import { FabricImage, Rect, Textbox } from 'fabric'
 import type { EObj, Editor } from '../editor/Editor'
 import { isBold } from '../editor/Editor'
 import type { LineStyle } from '../editor/shapes'
-import { IconBtn, Popover, Slider, Swatch } from './ui'
+import { IconBtn, Popover, Slider } from './ui'
 import type { PanelState } from './SidePanel'
 import { BgRemoveButton } from '../panels/EditImagePanel'
 
@@ -94,7 +94,10 @@ function ColorButton(props: { color: string; title: string; active: boolean; onC
   }
   return (
     <button className={`tb-swatch ${props.active ? 'is-active' : ''}`} onClick={props.onClick} aria-label={props.title} data-tip={props.title}>
-      <Swatch color={props.color} size={26} />
+      <span
+        className={`swatch ${!props.color || props.color === 'transparent' ? 'is-transparent' : ''}`}
+        style={{ display: 'block', width: 26, height: 26, background: props.color === 'transparent' ? undefined : props.color }}
+      />
     </button>
   )
 }
